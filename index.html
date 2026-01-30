@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFM Empowerment | Books, GBV Support & Education</title>
+    <!-- Optimized Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #00A896;
+            --warning: #FFD166;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gradient: linear-gradient(135deg, #FF6B35, #FF8E53);
+            --gradient2: linear-gradient(135deg, #004E89, #0066CC);
+            --gradient3: linear-gradient(135deg, #00A896, #02C39A);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light);
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        /* Fast Loading */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s;
+        }
+        
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: rgba(255,255,255,0.98);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: var(--primary) !important;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            margin: 0 10px;
+            color: #333 !important;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary) !important;
+        }
+        
+        .nav-link.active {
+            color: var(--primary) !important;
+            font-weight: 600;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: var(--gradient);
+            color: white;
+            padding: 150px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,78,137,0.3);
+            background: var(--secondary);
+        }
+        
+        .btn-secondary {
+            background: var(--accent);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,168,150,0.3);
+            background: var(--accent);
+        }
+        
+        /* Features */
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            height: 100%;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 1.8rem;
+        }
+        
+        /* AI Assistant */
+        .ai-assistant {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+        
+        .ai-toggle {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,168,150,0.4);
+            transition: all 0.3s;
+        }
+        
+        .ai-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        .ai-chat {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 350px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: none;
+            overflow: hidden;
+        }
+        
+        .ai-header {
+            background: var(--gradient3);
+            color: white;
+            padding: 1rem;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .ai-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .ai-input {
+            border: none;
+            border-top: 1px solid #eee;
+            padding: 1rem;
+            width: 100%;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .ai-chat {
+                width: 300px;
+                right: -50px;
+            }
+        }
+        
+        /* Fast animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Dashboard cards */
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            margin-bottom: 1.5rem;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-hands-helping"></i> NFM Empowerment
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="user.html">Books</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#gbv">GBV Support</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#education">Education</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="fas fa-user"></i> Login
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 fade-in">
+                    <h1 class="hero-title">Empower Minds, Transform Lives</h1>
+                    <p class="hero-subtitle">Join Ntsako Felicia Maluleke in promoting education, fighting gender-based violence, and providing access to knowledge through books.</p>
+                    <div class="mt-4">
+                        <a href="user.html" class="btn btn-primary me-3">
+                            <i class="fas fa-book"></i> Browse Books
+                        </a>
+                        <a href="#education" class="btn btn-secondary">
+                            <i class="fas fa-graduation-cap"></i> Support Education
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 fade-in">
+                    <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                         class="img-fluid rounded shadow-lg" 
+                         alt="Empowerment"
+                         loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Our Mission & Vision</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4 fade-in">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h4>Book Distribution</h4>
+                        <p>Providing affordable and free books to promote literacy and education in our communities.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 fade-in">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-female"></i>
+                        </div>
+                        <h4>GBV Support</h4>
+                        <p>Resources, counseling, and advocacy for survivors of gender-based violence.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4 fade-in">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h4>Education</h4>
+                        <p>Supporting high school students with tutoring and educational resources.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Assistant -->
+    <div class="ai-assistant">
+        <div class="ai-toggle" id="aiToggle">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="ai-chat" id="aiChat">
+            <div class="ai-header">
+                <h5 class="mb-0"><i class="fas fa-robot me-2"></i> NFM Assistant</h5>
+                <small>How can I help you today?</small>
+            </div>
+            <div class="ai-messages" id="aiMessages">
+                <div class="ai-message ai-response">
+                    <strong>NFM Assistant:</strong> Hello! I'm here to help you navigate our platform. How can I assist you today?
+                </div>
+            </div>
+            <div class="d-flex">
+                <input type="text" class="ai-input" id="aiInput" placeholder="Type your question...">
+                <button class="btn btn-primary" id="aiSend">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login / Register</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#loginTab">Login</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#registerTab">Register</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-3">
+                        <div class="tab-pane fade show active" id="loginTab">
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label>Email</label>
+                                    <input type="email" class="form-control" id="loginEmail" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label>Password</label>
+                                    <input type="password" class="form-control" id="loginPassword" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Login</button>
+                            </form>
+                        </div>
+                        
+                        <div class="tab-pane fade" id="registerTab">
+                            <form id="registerForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label>First Name</label>
+                                        <input type="text" class="form-control" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label>Last Name</label>
+                                        <input type="text" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label>Email</label>
+                                    <input type="email" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label>Password</label>
+                                    <input type="password" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label>Account Type</label>
+                                    <select class="form-select">
+                                        <option value="user">User</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Register</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h4>NFM Empowerment</h4>
+                    <p class="mt-3">Empowering communities through education, fighting GBV, and promoting literacy.</p>
+                    <div class="mt-3">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#home" class="text-white-50">Home</a></li>
+                        <li><a href="#about" class="text-white-50">About</a></li>
+                        <li><a href="user.html" class="text-white-50">Books</a></li>
+                        <li><a href="#gbv" class="text-white-50">GBV Support</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 mb-4">
+                    <h5>Dashboards</h5>
+                    <a href="user.html" class="btn btn-outline-light btn-sm mt-2">User Dashboard</a>
+                    <a href="admin.html" class="btn btn-outline-warning btn-sm mt-2">Admin Dashboard</a>
+                </div>
+                <div class="col-lg-3 mb-4">
+                    <h5>Contact</h5>
+                    <p class="mt-3">
+                        <i class="fas fa-map-marker-alt me-2"></i> 123 Empowerment St<br>
+                        <i class="fas fa-phone me-2"></i> +27 67 026 2117<br>
+                        <i class="fas fa-envelope me-2"></i> info@nfm.org
+                    </p>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <p class="text-center mb-0">&copy; 2024 Ntsako Felicia Maluleke. Developed by Shivambu Shaun.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+
+    <script>
+        // Fast loading
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('pageLoader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('pageLoader').style.display = 'none';
+                }, 300);
+            }, 500);
+            
+            // Initialize database
+            initDatabase();
+            
+            // Setup event listeners
+            setupEventListeners();
+        });
+        
+        function initDatabase() {
+            if (!localStorage.getItem('nfm_books')) {
+                localStorage.setItem('nfm_books', JSON.stringify([
+                    {
+                        id: 1,
+                        title: "Breaking the Silence",
+                        author: "Maria Gonzalez",
+                        category: "gbv",
+                        description: "Personal stories and resources for survivors of gender-based violence.",
+                        shortStory: "A powerful collection of survivor stories that inspire hope and healing.",
+                        price: 95,
+                        image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                        pdfUrl: null,
+                        featured: true,
+                        advertisement: "Limited time offer: Get 20% off on this inspirational book!",
+                        uploadDate: new Date().toISOString()
+                    },
+                    {
+                        id: 2,
+                        title: "Education for All",
+                        author: "Dr. James Peterson",
+                        category: "education",
+                        description: "Comprehensive guide to inclusive education systems.",
+                        shortStory: "Discover innovative approaches to making education accessible to everyone.",
+                        price: 120,
+                        image: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                        pdfUrl: null,
+                        featured: true,
+                        advertisement: "New edition with updated curriculum guidelines!",
+                        uploadDate: new Date().toISOString()
+                    }
+                ]));
+            }
+            
+            if (!localStorage.getItem('nfm_users')) {
+                localStorage.setItem('nfm_users', JSON.stringify([
+                    {
+                        id: 1,
+                        email: "admin@nfm.org",
+                        password: "admin123",
+                        role: "admin",
+                        name: "Admin User"
+                    },
+                    {
+                        id: 2,
+                        email: "user@nfm.org",
+                        password: "user123",
+                        role: "user",
+                        name: "John Doe"
+                    }
+                ]));
+            }
+            
+            if (!localStorage.getItem('nfm_requests')) {
+                localStorage.setItem('nfm_requests', JSON.stringify([]));
+            }
+            
+            if (!localStorage.getItem('nfm_advertisements')) {
+                localStorage.setItem('nfm_advertisements', JSON.stringify([]));
+            }
+        }
+        
+        function setupEventListeners() {
+            // AI Assistant
+            document.getElementById('aiToggle').addEventListener('click', toggleAIChat);
+            document.getElementById('aiSend').addEventListener('click', sendAIMessage);
+            document.getElementById('aiInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendAIMessage();
+            });
+            
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+            
+            // Smooth scroll
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+        }
+        
+        function toggleAIChat() {
+            const chat = document.getElementById('aiChat');
+            chat.style.display = chat.style.display === 'block' ? 'none' : 'block';
+        }
+        
+        function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            const messagesDiv = document.getElementById('aiMessages');
+            messagesDiv.innerHTML += `
+                <div class="ai-message ai-user mb-2">
+                    <strong>You:</strong> ${message}
+                </div>
+            `;
+            
+            // Generate AI response
+            const response = generateAIResponse(message);
+            
+            // Add AI response after short delay
+            setTimeout(() => {
+                messagesDiv.innerHTML += `
+                    <div class="ai-message ai-response mb-2">
+                        <strong>NFM Assistant:</strong> ${response}
+                    </div>
+                `;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }, 500);
+            
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function generateAIResponse(message) {
+            const lowerMsg = message.toLowerCase();
+            
+            if (lowerMsg.includes('book') || lowerMsg.includes('read')) {
+                return "We have a great collection of books! Visit our Books section or go to the User Dashboard to browse available books.";
+            } else if (lowerMsg.includes('gbv') || lowerMsg.includes('violence')) {
+                return "For GBV support, we offer counseling services and resources. You can request help through our GBV Support section.";
+            } else if (lowerMsg.includes('education') || lowerMsg.includes('learn')) {
+                return "We provide tutoring and educational support for high school students. Visit the Education section for more information.";
+            } else if (lowerMsg.includes('login') || lowerMsg.includes('account')) {
+                return "You can login or register by clicking the Login button in the navigation menu. Admins and users have different dashboards.";
+            } else if (lowerMsg.includes('price') || lowerMsg.includes('cost')) {
+                return "Book prices vary. You can see individual prices in the Books section. Some books may have PDF downloads available.";
+            } else if (lowerMsg.includes('contact') || lowerMsg.includes('reach')) {
+                return "You can contact us via WhatsApp at +27 67 026 2117 or email info@nfm.org. We're here to help!";
+            } else {
+                return "I'm here to help you with book information, GBV support, educational resources, or general inquiries about NFM Empowerment. What would you like to know more about?";
+            }
+        }
+        
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const users = JSON.parse(localStorage.getItem('nfm_users'));
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                localStorage.setItem('nfm_currentUser', JSON.stringify(user));
+                alert(`Welcome back, ${user.name}!`);
+                
+                const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+                modal.hide();
+                
+                // Redirect based on role
+                setTimeout(() => {
+                    if (user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'user.html';
+                    }
+                }, 500);
+            } else {
+                alert('Invalid email or password!');
+            }
+        }
+    </script>
+</body>
+</html>

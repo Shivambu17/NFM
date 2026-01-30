@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | NFM Empowerment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #00A896;
+            --light: #F8F9FA;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .sidebar {
+            background: white;
+            min-height: 100vh;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 250px;
+        }
+        
+        .sidebar-header {
+            padding: 2rem 1rem;
+            background: var(--primary);
+            color: white;
+        }
+        
+        .nav-link {
+            color: #333;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,107,53,0.1);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .book-card {
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .price-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .advertisement-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .sidebar .nav-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header text-center">
+            <h5>User Dashboard</h5>
+            <small id="userName">Welcome</small>
+        </div>
+        <div class="nav flex-column mt-3">
+            <a class="nav-link active" href="#" data-section="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a class="nav-link" href="#" data-section="books">
+                <i class="fas fa-book"></i>
+                <span class="nav-text">Browse Books</span>
+            </a>
+            <a class="nav-link" href="#" data-section="request">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="nav-text">Request Book</span>
+            </a>
+            <a class="nav-link" href="#" data-section="gbv">
+                <i class="fas fa-hands-helping"></i>
+                <span class="nav-text">GBV Support</span>
+            </a>
+            <a class="nav-link" href="index.html">
+                <i class="fas fa-home"></i>
+                <span class="nav-text">Home</span>
+            </a>
+            <a class="nav-link text-danger" href="#" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="nav-text">Logout</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 id="sectionTitle">Dashboard</h3>
+            <div class="d-flex gap-2">
+                <input type="text" class="form-control" id="searchBooks" placeholder="Search books..." style="max-width: 300px;">
+                <button class="btn btn-primary" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Content Sections -->
+        <div id="contentSections">
+            <!-- Dashboard Section -->
+            <section id="dashboardSection">
+                <!-- Advertisement Display -->
+                <div id="advertisementsContainer"></div>
+                
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <i class="fas fa-book fa-2x text-primary mb-3"></i>
+                            <h4 id="totalBooks">0</h4>
+                            <p class="text-muted">Available Books</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <i class="fas fa-shopping-cart fa-2x text-success mb-3"></i>
+                            <h4 id="myRequests">0</h4>
+                            <p class="text-muted">My Requests</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <i class="fas fa-download fa-2x text-info mb-3"></i>
+                            <h4 id="downloads">0</h4>
+                            <p class="text-muted">Downloads</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="dashboard-card text-center">
+                            <i class="fas fa-comments fa-2x text-warning mb-3"></i>
+                            <h4 id="messages">0</h4>
+                            <p class="text-muted">Messages</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h5>Featured Books</h5>
+                    <div class="row mt-3" id="featuredBooks">
+                        <!-- Featured books will load here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Books Section -->
+            <section id="booksSection" class="d-none">
+                <div class="dashboard-card">
+                    <h5>All Books</h5>
+                    <div class="row mt-3" id="allBooks">
+                        <!-- All books will load here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Request Book Section -->
+            <section id="requestSection" class="d-none">
+                <div class="dashboard-card">
+                    <h5>Request a Book</h5>
+                    <form id="requestForm" class="mt-3">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Book Title *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Author</label>
+                                <input type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Category</label>
+                            <select class="form-select">
+                                <option>Education</option>
+                                <option>GBV Resources</option>
+                                <option>Fiction</option>
+                                <option>Non-Fiction</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Purpose *</label>
+                            <textarea class="form-control" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label>Budget (R)</label>
+                            <input type="number" class="form-control">
+                        </div>
+                        <button type="button" class="btn btn-primary" id="whatsappRequest">
+                            <i class="fab fa-whatsapp"></i> Request via WhatsApp
+                        </button>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- GBV Support Section -->
+            <section id="gbvSection" class="d-none">
+                <div class="dashboard-card">
+                    <h5>GBV Support Resources</h5>
+                    <div class="alert alert-warning mt-3">
+                        <strong>Emergency Helpline:</strong> 0800 428 428
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-phone text-primary"></i> 24/7 Support</h6>
+                                    <p>Immediate assistance available</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-user-md text-primary"></i> Counseling</h6>
+                                    <p>Professional counseling services</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="gbvWhatsApp">
+                        <i class="fab fa-whatsapp"></i> Request Support
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentUser = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadUserData();
+            setupEventListeners();
+            loadDashboard();
+        });
+        
+        function checkAuth() {
+            const userData = localStorage.getItem('nfm_currentUser');
+            if (!userData) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            currentUser = JSON.parse(userData);
+            if (currentUser.role === 'admin') {
+                window.location.href = 'admin.html';
+            }
+            
+            document.getElementById('userName').textContent = currentUser.name;
+        }
+        
+        function loadUserData() {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            
+            document.getElementById('totalBooks').textContent = books.length;
+            document.getElementById('myRequests').textContent = 
+                requests.filter(r => r.userId === currentUser.id).length;
+        }
+        
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('[data-section]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                });
+            });
+            
+            // Search
+            document.getElementById('searchBtn').addEventListener('click', searchBooks);
+            document.getElementById('searchBooks').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') searchBooks();
+            });
+            
+            // WhatsApp buttons
+            document.getElementById('whatsappRequest').addEventListener('click', function() {
+                const form = document.getElementById('requestForm');
+                const formData = new FormData(form);
+                
+                let message = "Hello NFM Empowerment! I would like to request a book:\n\n";
+                message += `Title: ${formData.get('title') || 'Not specified'}\n`;
+                message += `Author: ${formData.get('author') || 'Not specified'}\n`;
+                message += `Purpose: ${formData.get('purpose') || 'Not specified'}\n`;
+                message += `Budget: R${formData.get('budget') || 'Not specified'}\n\n`;
+                message += `Please contact me about availability.`;
+                
+                window.open(`https://wa.me/27670262117?text=${encodeURIComponent(message)}`, '_blank');
+                
+                // Save request
+                const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+                requests.push({
+                    id: requests.length + 1,
+                    userId: currentUser.id,
+                    bookTitle: formData.get('title'),
+                    date: new Date().toISOString(),
+                    status: 'pending'
+                });
+                localStorage.setItem('nfm_requests', JSON.stringify(requests));
+                
+                alert('Request sent via WhatsApp!');
+                form.reset();
+            });
+            
+            document.getElementById('gbvWhatsApp').addEventListener('click', function() {
+                const message = "Hello, I need GBV support and counseling.";
+                window.open(`https://wa.me/27670262117?text=${encodeURIComponent(message)}`, '_blank');
+            });
+            
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                localStorage.removeItem('nfm_currentUser');
+                window.location.href = 'index.html';
+            });
+        }
+        
+        function showSection(sectionId) {
+            // Update active nav
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+            
+            // Update title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'books': 'Browse Books',
+                'request': 'Request Book',
+                'gbv': 'GBV Support'
+            };
+            document.getElementById('sectionTitle').textContent = titles[sectionId] || 'Dashboard';
+            
+            // Show section
+            document.querySelectorAll('#contentSections > section').forEach(section => {
+                section.classList.add('d-none');
+            });
+            
+            const targetSection = document.getElementById(`${sectionId}Section`);
+            if (targetSection) {
+                targetSection.classList.remove('d-none');
+                
+                // Load section data
+                switch(sectionId) {
+                    case 'dashboard':
+                        loadDashboard();
+                        break;
+                    case 'books':
+                        loadAllBooks();
+                        break;
+                }
+            }
+        }
+        
+        function loadDashboard() {
+            loadAdvertisements();
+            loadFeaturedBooks();
+            loadUserData();
+        }
+        
+        function loadAdvertisements() {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const ads = books.filter(book => book.advertisement).slice(0, 3);
+            
+            const container = document.getElementById('advertisementsContainer');
+            container.innerHTML = '';
+            
+            ads.forEach(book => {
+                container.innerHTML += `
+                    <div class="advertisement-card">
+                        <div class="d-flex align-items-center">
+                            <img src="${book.image}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 10px; margin-right: 15px;">
+                            <div>
+                                <h6 class="mb-1">${book.title}</h6>
+                                <p class="mb-1">${book.shortStory}</p>
+                                <small>${book.advertisement}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        function loadFeaturedBooks() {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const featured = books.filter(book => book.featured).slice(0, 4);
+            
+            const container = document.getElementById('featuredBooks');
+            container.innerHTML = '';
+            
+            featured.forEach(book => {
+                container.innerHTML += `
+                    <div class="col-md-3 mb-4">
+                        <div class="book-card">
+                            <div class="position-relative">
+                                <img src="${book.image}" class="card-img-top" height="200" style="object-fit: cover;">
+                                <div class="price-tag">R ${book.price}</div>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title">${book.title}</h6>
+                                <p class="card-text small text-muted">${book.author}</p>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-primary flex-grow-1" onclick="viewBook(${book.id})">
+                                        Details
+                                    </button>
+                                    ${book.pdfUrl ? `
+                                        <a href="${book.pdfUrl}" class="btn btn-sm btn-success" download>
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        function loadAllBooks() {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const container = document.getElementById('allBooks');
+            
+            if (books.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center py-4"><p class="text-muted">No books available</p></div>';
+                return;
+            }
+            
+            container.innerHTML = books.map(book => `
+                <div class="col-md-3 mb-4">
+                    <div class="book-card">
+                        <div class="position-relative">
+                            <img src="${book.image}" class="card-img-top" height="200" style="object-fit: cover;">
+                            <div class="price-tag">R ${book.price}</div>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title">${book.title}</h6>
+                            <p class="card-text small text-muted">${book.author}</p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-primary flex-grow-1" onclick="viewBook(${book.id})">
+                                    Details
+                                </button>
+                                ${book.pdfUrl ? `
+                                    <a href="${book.pdfUrl}" class="btn btn-sm btn-success" download>
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function viewBook(bookId) {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const book = books.find(b => b.id === bookId);
+            
+            if (book) {
+                const modalHTML = `
+                    <div class="modal fade" id="bookModal">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">${book.title}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="col-md-5">
+                                            <img src="${book.image}" class="img-fluid rounded">
+                                            <div class="mt-3">
+                                                <span class="badge bg-primary">${book.category}</span>
+                                                <h4 class="mt-2">R ${book.price}</h4>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <h6>by ${book.author}</h6>
+                                            <p class="mt-3">${book.description}</p>
+                                            <div class="mt-3">
+                                                <h6>Short Story:</h6>
+                                                <p>${book.shortStory}</p>
+                                            </div>
+                                            ${book.advertisement ? `
+                                                <div class="alert alert-info mt-3">
+                                                    <strong>Special Offer:</strong> ${book.advertisement}
+                                                </div>
+                                            ` : ''}
+                                            <div class="mt-4">
+                                                <button class="btn btn-primary" onclick="requestBookViaWhatsApp('${book.title}', ${book.price})">
+                                                    <i class="fab fa-whatsapp"></i> Request via WhatsApp
+                                                </button>
+                                                ${book.pdfUrl ? `
+                                                    <a href="${book.pdfUrl}" class="btn btn-success ms-2" download>
+                                                        <i class="fas fa-download"></i> Download PDF
+                                                    </a>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Remove existing modal
+                const existingModal = document.getElementById('bookModal');
+                if (existingModal) existingModal.remove();
+                
+                // Add modal
+                document.body.insertAdjacentHTML('beforeend', modalHTML);
+                
+                // Show modal
+                new bootstrap.Modal(document.getElementById('bookModal')).show();
+            }
+        }
+        
+        function requestBookViaWhatsApp(title, price) {
+            const message = `Hello NFM Empowerment! I would like to request the book "${title}" (Price: R${price}). Please provide more information.`;
+            window.open(`https://wa.me/27670262117?text=${encodeURIComponent(message)}`, '_blank');
+            
+            // Save request
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            requests.push({
+                id: requests.length + 1,
+                userId: currentUser.id,
+                bookTitle: title,
+                date: new Date().toISOString(),
+                status: 'pending'
+            });
+            localStorage.setItem('nfm_requests', JSON.stringify(requests));
+            
+            alert('Book request sent!');
+        }
+        
+        function searchBooks() {
+            const query = document.getElementById('searchBooks').value.toLowerCase();
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const filtered = books.filter(book => 
+                book.title.toLowerCase().includes(query) ||
+                book.author.toLowerCase().includes(query) ||
+                book.category.toLowerCase().includes(query)
+            );
+            
+            const container = document.getElementById('allBooks');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center py-4"><p class="text-muted">No books found</p></div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(book => `
+                <div class="col-md-3 mb-4">
+                    <div class="book-card">
+                        <div class="position-relative">
+                            <img src="${book.image}" class="card-img-top" height="200" style="object-fit: cover;">
+                            <div class="price-tag">R ${book.price}</div>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title">${book.title}</h6>
+                            <p class="card-text small text-muted">${book.author}</p>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-primary flex-grow-1" onclick="viewBook(${book.id})">
+                                    Details
+                                </button>
+                                ${book.pdfUrl ? `
+                                    <a href="${book.pdfUrl}" class="btn btn-sm btn-success" download>
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

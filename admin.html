@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | NFM Empowerment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #00A896;
+            --danger: #EF476F;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .admin-sidebar {
+            background: white;
+            min-height: 100vh;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 250px;
+        }
+        
+        .admin-header {
+            padding: 2rem 1rem;
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .nav-link {
+            color: #333;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(0,78,137,0.1);
+            border-left-color: var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .admin-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stats-card h2 {
+            color: var(--primary);
+            font-size: 2.5rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(255,107,53,0.05);
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .advertisement-preview {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 70px;
+            }
+            
+            .admin-content {
+                margin-left: 70px;
+            }
+            
+            .admin-sidebar .nav-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Sidebar -->
+    <div class="admin-sidebar">
+        <div class="admin-header text-center">
+            <h5>Admin Dashboard</h5>
+            <small id="adminName">Administrator</small>
+        </div>
+        <div class="nav flex-column mt-3">
+            <a class="nav-link active" href="#" data-section="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a class="nav-link" href="#" data-section="upload">
+                <i class="fas fa-upload"></i>
+                <span class="nav-text">Upload Books</span>
+            </a>
+            <a class="nav-link" href="#" data-section="manage">
+                <i class="fas fa-book"></i>
+                <span class="nav-text">Manage Books</span>
+            </a>
+            <a class="nav-link" href="#" data-section="requests">
+                <i class="fas fa-inbox"></i>
+                <span class="nav-text">Book Requests</span>
+                <span class="badge bg-danger float-end" id="requestsBadge">0</span>
+            </a>
+            <a class="nav-link" href="#" data-section="users">
+                <i class="fas fa-users"></i>
+                <span class="nav-text">Manage Users</span>
+            </a>
+            <a class="nav-link" href="#" data-section="advertise">
+                <i class="fas fa-bullhorn"></i>
+                <span class="nav-text">Advertise</span>
+            </a>
+            <a class="nav-link" href="index.html">
+                <i class="fas fa-home"></i>
+                <span class="nav-text">Home</span>
+            </a>
+            <a class="nav-link text-danger" href="#" id="adminLogout">
+                <i class="fas fa-sign-out-alt"></i>
+                <span class="nav-text">Logout</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Admin Content -->
+    <div class="admin-content">
+        <!-- Top Bar -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 id="sectionTitle">Dashboard Overview</h3>
+            <button class="btn btn-sm btn-primary" id="refreshBtn">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+        
+        <!-- Content Sections -->
+        <div id="contentSections">
+            <!-- Dashboard Section -->
+            <section id="dashboardSection">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stats-card text-center">
+                            <i class="fas fa-users fa-2x text-primary mb-3"></i>
+                            <h2 id="totalUsers">0</h2>
+                            <p class="text-muted">Total Users</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card text-center">
+                            <i class="fas fa-book fa-2x text-success mb-3"></i>
+                            <h2 id="totalBooks">0</h2>
+                            <p class="text-muted">Total Books</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card text-center">
+                            <i class="fas fa-shopping-cart fa-2x text-warning mb-3"></i>
+                            <h2 id="totalRequests">0</h2>
+                            <p class="text-muted">Book Requests</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card text-center">
+                            <i class="fas fa-eye fa-2x text-info mb-3"></i>
+                            <h2 id="totalVisits">0</h2>
+                            <p class="text-muted">Website Visits</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-8">
+                        <div class="table-container">
+                            <div class="p-3 bg-light border-bottom">
+                                <h5 class="mb-0">Recent Book Requests</h5>
+                            </div>
+                            <div class="p-3">
+                                <table class="table table-hover" id="recentRequestsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Book</th>
+                                            <th>User</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Will be populated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="table-container">
+                            <div class="p-3 bg-light border-bottom">
+                                <h5 class="mb-0">Quick Stats</h5>
+                            </div>
+                            <div class="p-3">
+                                <canvas id="statsChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Upload Books Section -->
+            <section id="uploadSection" class="d-none">
+                <div class="table-container">
+                    <div class="p-3 bg-light border-bottom">
+                        <h5 class="mb-0">Upload New Book</h5>
+                    </div>
+                    <div class="p-4">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label>Book Title *</label>
+                                    <input type="text" class="form-control" id="bookTitle" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Author *</label>
+                                    <input type="text" class="form-control" id="bookAuthor" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Category *</label>
+                                    <select class="form-select" id="bookCategory" required>
+                                        <option value="education">Education</option>
+                                        <option value="gbv">GBV Resources</option>
+                                        <option value="fiction">Fiction</option>
+                                        <option value="non-fiction">Non-Fiction</option>
+                                        <option value="academic">Academic</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Price (R) *</label>
+                                    <input type="number" class="form-control" id="bookPrice" required min="0" step="0.01">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Cover Image URL</label>
+                                    <input type="text" class="form-control" id="bookImage" placeholder="https://example.com/image.jpg">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label>Description *</label>
+                                <textarea class="form-control" id="bookDescription" rows="3" required></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label>Short Story / Excerpt *</label>
+                                <textarea class="form-control" id="bookShortStory" rows="2" required placeholder="Add a compelling short story or excerpt to advertise the book"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label>Advertisement Text</label>
+                                <textarea class="form-control" id="bookAdvertisement" rows="2" placeholder="Special offer or advertisement text for this book"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label>PDF URL (for download)</label>
+                                <input type="text" class="form-control" id="bookPdfUrl" placeholder="https://example.com/book.pdf">
+                            </div>
+                            
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="bookFeatured">
+                                <label class="form-check-label">Feature this book on homepage</label>
+                            </div>
+                            
+                            <div class="upload-area mb-3" id="imageUploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <p>Drag & drop book cover image here</p>
+                                <p class="text-muted small">or click to browse (JPG, PNG)</p>
+                                <input type="file" id="imageFile" accept="image/*" class="d-none">
+                                <button type="button" class="btn btn-outline-primary mt-2" id="browseImage">Browse Image</button>
+                            </div>
+                            
+                            <!-- Advertisement Preview -->
+                            <div id="adPreviewContainer" class="d-none">
+                                <h6 class="mb-2">Advertisement Preview:</h6>
+                                <div class="advertisement-preview" id="adPreview">
+                                    <div class="d-flex align-items-center">
+                                        <div id="previewImage" style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 10px; margin-right: 15px;"></div>
+                                        <div>
+                                            <h6 id="previewTitle" class="mb-1"></h6>
+                                            <p id="previewStory" class="mb-1 small"></p>
+                                            <small id="previewAd"></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary mt-3">
+                                <i class="fas fa-upload"></i> Upload Book
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Manage Books Section -->
+            <section id="manageSection" class="d-none">
+                <div class="table-container">
+                    <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Manage Books</h5>
+                        <input type="text" class="form-control form-control-sm" id="searchBooks" placeholder="Search books..." style="width: 200px;">
+                    </div>
+                    <div class="p-3">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Cover</th>
+                                        <th>Title</th>
+                                        <th>Author</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="booksTable">
+                                    <!-- Will be populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Book Requests Section -->
+            <section id="requestsSection" class="d-none">
+                <div class="table-container">
+                    <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Book Requests</h5>
+                        <button class="btn btn-sm btn-outline-primary" id="exportRequests">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                    <div class="p-3">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Book Title</th>
+                                        <th>User</th>
+                                        <th>Budget</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="requestsTable">
+                                    <!-- Will be populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Manage Users Section -->
+            <section id="usersSection" class="d-none">
+                <div class="table-container">
+                    <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Manage Users</h5>
+                        <button class="btn btn-sm btn-primary" id="addUserBtn">
+                            <i class="fas fa-plus"></i> Add User
+                        </button>
+                    </div>
+                    <div class="p-3">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Join Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTable">
+                                    <!-- Will be populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Advertise Section -->
+            <section id="advertiseSection" class="d-none">
+                <div class="table-container">
+                    <div class="p-3 bg-light border-bottom">
+                        <h5 class="mb-0">Create Advertisement</h5>
+                    </div>
+                    <div class="p-4">
+                        <form id="adForm">
+                            <div class="mb-3">
+                                <label>Ad Title *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label>Description *</label>
+                                <textarea class="form-control" rows="3" required></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label>Target Audience</label>
+                                <select class="form-select" multiple>
+                                    <option>All Users</option>
+                                    <option>Students</option>
+                                    <option>Teachers</option>
+                                    <option>GBV Support Seekers</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label>Image URL</label>
+                                <input type="text" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label>Call to Action</label>
+                                <input type="text" class="form-control" placeholder="e.g., 'Shop Now', 'Learn More'">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Create Ad</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentAdmin = null;
+        let statsChart = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+            loadDashboard();
+            setupEventListeners();
+            initializeChart();
+        });
+        
+        function checkAdminAuth() {
+            const userData = localStorage.getItem('nfm_currentUser');
+            if (!userData) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            currentAdmin = JSON.parse(userData);
+            if (currentAdmin.role !== 'admin') {
+                window.location.href = 'user.html';
+            }
+            
+            document.getElementById('adminName').textContent = currentAdmin.name;
+        }
+        
+        function loadDashboard() {
+            loadStats();
+            loadRecentRequests();
+            updateRequestsBadge();
+        }
+        
+        function loadStats() {
+            const users = JSON.parse(localStorage.getItem('nfm_users') || '[]');
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            const stats = JSON.parse(localStorage.getItem('nfm_stats') || '{}');
+            
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalBooks').textContent = books.length;
+            document.getElementById('totalRequests').textContent = requests.length;
+            document.getElementById('totalVisits').textContent = stats.totalVisits || 0;
+            
+            // Update chart
+            if (statsChart) {
+                statsChart.data.datasets[0].data = [
+                    users.length,
+                    books.length,
+                    requests.length,
+                    stats.totalVisits || 0
+                ];
+                statsChart.update();
+            }
+        }
+        
+        function loadRecentRequests() {
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            const users = JSON.parse(localStorage.getItem('nfm_users') || '[]');
+            const recent = requests.slice(-5).reverse();
+            
+            const table = document.querySelector('#recentRequestsTable tbody');
+            table.innerHTML = '';
+            
+            recent.forEach(req => {
+                const user = users.find(u => u.id === req.userId);
+                table.innerHTML += `
+                    <tr>
+                        <td>${new Date(req.date).toLocaleDateString()}</td>
+                        <td>${req.bookTitle}</td>
+                        <td>${user ? user.name : 'Unknown'}</td>
+                        <td>
+                            <span class="badge ${req.status === 'approved' ? 'bg-success' : req.status === 'rejected' ? 'bg-danger' : 'bg-warning'}">
+                                ${req.status || 'pending'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="updateRequestStatus(${req.id}, 'approved')">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="updateRequestStatus(${req.id}, 'rejected')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        function updateRequestsBadge() {
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            const pending = requests.filter(r => r.status === 'pending').length;
+            document.getElementById('requestsBadge').textContent = pending;
+        }
+        
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('[data-section]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    showSection(section);
+                });
+            });
+            
+            // Refresh button
+            document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+            
+            // Upload form
+            document.getElementById('uploadForm').addEventListener('submit', uploadBook);
+            
+            // Image upload
+            document.getElementById('browseImage').addEventListener('click', () => {
+                document.getElementById('imageFile').click();
+            });
+            
+            document.getElementById('imageFile').addEventListener('change', handleImageUpload);
+            
+            // Live preview for advertisement
+            const previewFields = ['bookTitle', 'bookShortStory', 'bookAdvertisement', 'bookImage'];
+            previewFields.forEach(field => {
+                const element = document.getElementById(field);
+                if (element) {
+                    element.addEventListener('input', updateAdPreview);
+                }
+            });
+            
+            // Logout
+            document.getElementById('adminLogout').addEventListener('click', function() {
+                localStorage.removeItem('nfm_currentUser');
+                window.location.href = 'index.html';
+            });
+            
+            // Add user
+            document.getElementById('addUserBtn')?.addEventListener('click', addNewUser);
+            
+            // Export requests
+            document.getElementById('exportRequests')?.addEventListener('click', exportRequests);
+        }
+        
+        function showSection(sectionId) {
+            // Update active nav
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+            
+            // Update title
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'upload': 'Upload Books',
+                'manage': 'Manage Books',
+                'requests': 'Book Requests',
+                'users': 'Manage Users',
+                'advertise': 'Create Advertisement'
+            };
+            document.getElementById('sectionTitle').textContent = titles[sectionId] || 'Dashboard';
+            
+            // Show section
+            document.querySelectorAll('#contentSections > section').forEach(section => {
+                section.classList.add('d-none');
+            });
+            
+            const targetSection = document.getElementById(`${sectionId}Section`);
+            if (targetSection) {
+                targetSection.classList.remove('d-none');
+                
+                // Load section data
+                switch(sectionId) {
+                    case 'manage':
+                        loadBooksTable();
+                        break;
+                    case 'requests':
+                        loadRequestsTable();
+                        break;
+                    case 'users':
+                        loadUsersTable();
+                        break;
+                }
+            }
+        }
+        
+        function initializeChart() {
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            statsChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Users', 'Books', 'Requests', 'Visits'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            '#FF6B35',
+                            '#00A896',
+                            '#FFD166',
+                            '#004E89'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Simulate upload (in real app, upload to server)
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Show preview
+                document.getElementById('previewImage').style.backgroundImage = `url(${e.target.result})`;
+                document.getElementById('previewImage').style.backgroundSize = 'cover';
+                document.getElementById('previewImage').style.backgroundPosition = 'center';
+                
+                // Update image URL field
+                document.getElementById('bookImage').value = e.target.result;
+                
+                // Update preview
+                updateAdPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function updateAdPreview() {
+            const title = document.getElementById('bookTitle').value;
+            const story = document.getElementById('bookShortStory').value;
+            const ad = document.getElementById('bookAdvertisement').value;
+            const image = document.getElementById('bookImage').value;
+            
+            if (title || story || ad) {
+                document.getElementById('adPreviewContainer').classList.remove('d-none');
+                document.getElementById('previewTitle').textContent = title || 'Book Title';
+                document.getElementById('previewStory').textContent = story || 'Short story preview...';
+                document.getElementById('previewAd').textContent = ad || 'Special offer!';
+                
+                if (image) {
+                    document.getElementById('previewImage').style.backgroundImage = `url(${image})`;
+                    document.getElementById('previewImage').style.backgroundSize = 'cover';
+                    document.getElementById('previewImage').style.backgroundPosition = 'center';
+                }
+            } else {
+                document.getElementById('adPreviewContainer').classList.add('d-none');
+            }
+        }
+        
+        function uploadBook(e) {
+            e.preventDefault();
+            
+            const book = {
+                id: Date.now(),
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                category: document.getElementById('bookCategory').value,
+                price: parseFloat(document.getElementById('bookPrice').value),
+                description: document.getElementById('bookDescription').value,
+                shortStory: document.getElementById('bookShortStory').value,
+                advertisement: document.getElementById('bookAdvertisement').value,
+                image: document.getElementById('bookImage').value || 'https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                pdfUrl: document.getElementById('bookPdfUrl').value || null,
+                featured: document.getElementById('bookFeatured').checked,
+                uploadDate: new Date().toISOString()
+            };
+            
+            // Save to database
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            books.push(book);
+            localStorage.setItem('nfm_books', JSON.stringify(books));
+            
+            // Show success
+            alert('Book uploaded successfully!');
+            
+            // Reset form
+            document.getElementById('uploadForm').reset();
+            document.getElementById('adPreviewContainer').classList.add('d-none');
+            
+            // Update stats
+            loadStats();
+        }
+        
+        function loadBooksTable() {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const table = document.getElementById('booksTable');
+            
+            table.innerHTML = books.map(book => `
+                <tr>
+                    <td>
+                        <img src="${book.image}" width="50" height="70" style="object-fit: cover; border-radius: 5px;">
+                    </td>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td><span class="badge bg-primary">${book.category}</span></td>
+                    <td>R ${book.price}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="editBook(${book.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteBook(${book.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function loadRequestsTable() {
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            const users = JSON.parse(localStorage.getItem('nfm_users') || '[]');
+            const table = document.getElementById('requestsTable');
+            
+            table.innerHTML = requests.map(req => {
+                const user = users.find(u => u.id === req.userId);
+                return `
+                    <tr>
+                        <td>${new Date(req.date).toLocaleDateString()}</td>
+                        <td>${req.bookTitle}</td>
+                        <td>${user ? user.name : 'Unknown'}</td>
+                        <td>${req.budget ? 'R ' + req.budget : 'Not specified'}</td>
+                        <td>
+                            <span class="badge ${req.status === 'approved' ? 'bg-success' : req.status === 'rejected' ? 'bg-danger' : 'bg-warning'}">
+                                ${req.status || 'pending'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-success" onclick="updateRequestStatus(${req.id}, 'approved')">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="updateRequestStatus(${req.id}, 'rejected')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function loadUsersTable() {
+            const users = JSON.parse(localStorage.getItem('nfm_users') || '[]');
+            const table = document.getElementById('usersTable');
+            
+            table.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="badge ${user.role === 'admin' ? 'bg-danger' : 'bg-primary'}">${user.role}</span></td>
+                    <td>${new Date().toLocaleDateString()}</td>
+                    <td><span class="badge bg-success">Active</span></td>
+                    <td>
+                        ${user.id !== currentAdmin.id ? `
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${user.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : '<span class="text-muted">Current User</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function editBook(bookId) {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const book = books.find(b => b.id === bookId);
+            
+            if (book) {
+                // Pre-fill upload form with book data
+                document.getElementById('bookTitle').value = book.title;
+                document.getElementById('bookAuthor').value = book.author;
+                document.getElementById('bookCategory').value = book.category;
+                document.getElementById('bookPrice').value = book.price;
+                document.getElementById('bookDescription').value = book.description;
+                document.getElementById('bookShortStory').value = book.shortStory;
+                document.getElementById('bookAdvertisement').value = book.advertisement;
+                document.getElementById('bookImage').value = book.image;
+                document.getElementById('bookPdfUrl').value = book.pdfUrl || '';
+                document.getElementById('bookFeatured').checked = book.featured;
+                
+                // Show upload section
+                showSection('upload');
+                
+                // Update preview
+                updateAdPreview();
+                
+                // Change button text
+                const submitBtn = document.querySelector('#uploadForm button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Book';
+                submitBtn.onclick = function(e) {
+                    e.preventDefault();
+                    updateBook(bookId);
+                };
+            }
+        }
+        
+        function updateBook(bookId) {
+            const books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+            const index = books.findIndex(b => b.id === bookId);
+            
+            if (index !== -1) {
+                books[index] = {
+                    ...books[index],
+                    title: document.getElementById('bookTitle').value,
+                    author: document.getElementById('bookAuthor').value,
+                    category: document.getElementById('bookCategory').value,
+                    price: parseFloat(document.getElementById('bookPrice').value),
+                    description: document.getElementById('bookDescription').value,
+                    shortStory: document.getElementById('bookShortStory').value,
+                    advertisement: document.getElementById('bookAdvertisement').value,
+                    image: document.getElementById('bookImage').value,
+                    pdfUrl: document.getElementById('bookPdfUrl').value || null,
+                    featured: document.getElementById('bookFeatured').checked
+                };
+                
+                localStorage.setItem('nfm_books', JSON.stringify(books));
+                alert('Book updated successfully!');
+                
+                // Reset form
+                document.getElementById('uploadForm').reset();
+                showSection('manage');
+                loadBooksTable();
+            }
+        }
+        
+        function deleteBook(bookId) {
+            if (confirm('Are you sure you want to delete this book?')) {
+                let books = JSON.parse(localStorage.getItem('nfm_books') || '[]');
+                books = books.filter(b => b.id !== bookId);
+                localStorage.setItem('nfm_books', JSON.stringify(books));
+                
+                loadBooksTable();
+                loadStats();
+                alert('Book deleted successfully!');
+            }
+        }
+        
+        function updateRequestStatus(requestId, status) {
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            const index = requests.findIndex(r => r.id === requestId);
+            
+            if (index !== -1) {
+                requests[index].status = status;
+                localStorage.setItem('nfm_requests', JSON.stringify(requests));
+                
+                loadRecentRequests();
+                loadRequestsTable();
+                updateRequestsBadge();
+                alert(`Request ${status} successfully!`);
+            }
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                let users = JSON.parse(localStorage.getItem('nfm_users') || '[]');
+                users = users.filter(u => u.id !== userId);
+                localStorage.setItem('nfm_users', JSON.stringify(users));
+                
+                loadUsersTable();
+                loadStats();
+                alert('User deleted successfully!');
+            }
+        }
+        
+        function addNewUser() {
+            const name = prompt('Enter user name:');
+            if (!name) return;
+            
+            const email = prompt('Enter user email:');
+            if (!email) return;
+            
+            const role = prompt('Enter user role (user/admin):', 'user');
+            if (!role) return;
+            
+            const users = JSON.parse(localStorage.getItem('nfm_users') || '[]');
+            
+            if (users.find(u => u.email === email)) {
+                alert('User with this email already exists!');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                password: 'password123',
+                role: role
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('nfm_users', JSON.stringify(users));
+            
+            loadUsersTable();
+            loadStats();
+            alert('User added successfully!');
+        }
+        
+        function exportRequests() {
+            const requests = JSON.parse(localStorage.getItem('nfm_requests') || '[]');
+            
+            if (requests.length === 0) {
+                alert('No requests to export!');
+                return;
+            }
+            
+            // Convert to CSV
+            let csv = 'Date,Book Title,User,Status\n';
+            requests.forEach(req => {
+                csv += `${req.date},${req.bookTitle},${req.userId},${req.status || 'pending'}\n`;
+            });
+            
+            // Create download link
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'book_requests.csv';
+            a.click();
+            
+            alert('Requests exported successfully!');
+        }
+    </script>
+</body>
+</html>
